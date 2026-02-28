@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inventory Optimisor - Intelligent Stock Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --surface: #ffffff;
+            --surface-muted: #f7fafc;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --primary: #667eea;
+            --primary-strong: #5a67d8;
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 20px 60px rgba(0, 0, 0, 0.18);
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            --surface: #111827;
+            --surface-muted: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #cbd5e1;
+            --border-color: #374151;
+            --primary: #818cf8;
+            --primary-strong: #6366f1;
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --shadow-medium: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            transition: background 0.35s ease, color 0.25s ease;
+        }
+
+        /* Enhanced Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: var(--bg-gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .login-box {
+            background: color-mix(in srgb, var(--surface) 92%, transparent);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-medium);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .login-topbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 0.75rem;
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border-color);
+            background: var(--surface-muted);
+            color: var(--text-main);
+            border-radius: 999px;
+            padding: 0.45rem 0.8rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+            border-color: var(--primary);
+        }
+
+        .animate-pop {
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .main-logo {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-card {
+            background: var(--surface-muted);
+            padding: 1rem 0.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .role-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10, #764ba210);
+        }
+
+        .role-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .role-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .role-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .credentials-box {
+            background: linear-gradient(135deg, #667eea08, #764ba208);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .credential-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #cbd5e0;
+        }
+
+        .credential-grid {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .cred-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .role-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .role-badge.admin {
+            background: linear-gradient(135deg, #f56565, #ed8936);
+        }
+
+        .role-badge.user {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+
+        .role-badge.manager {
+            background: linear-gradient(135deg, #4299e1, #667eea);
+        }
+
+        .cred-item code {
+            background: #edf2f7;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            color: #2d3748;
+            font-family: 'Courier New', monospace;
+            flex: 1;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-icon {
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .checkbox-container input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .forgot-link:hover {
+            color: #5a67d8;
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover .btn-icon {
+            transform: translateX(5px);
+        }
+
+        .features-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .mini-feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .mini-feature span:first-child {
+            font-size: 1.2rem;
+        }
+
+        .error-message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: #fed7d7;
+            color: #c53030;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 4px solid #c53030;
+        }
+
+        .error-message.show {
+            display: flex;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            min-height: 100vh;
+            background: var(--surface-muted);
+        }
+
+        .dashboard-nav {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-soft);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-brand {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c53030;
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-soft);
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card h3 {
+            color: #718096;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .stat-card.warning {
+            border-left: 4px solid #ecc94b;
+        }
+
+        .stat-card.danger {
+            border-left: 4px solid #f56565;
+        }
+
+        .stat-card.success {
+            border-left: 4px solid #48bb78;
+        }
+
+        .section-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-card h2 {
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+        }
+
+        .product-form {
+            max-width: 800px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: #38a169;
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background: #718096;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-filter {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--border-color);
+            background: var(--surface);
+            border-radius: 5px;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .btn-filter:hover {
+            background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+        }
+
+        .filter-select {
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            min-width: 150px;
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--surface-muted);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        th:hover {
+            background: color-mix(in srgb, var(--primary) 11%, var(--surface));
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tbody tr:hover {
+            background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-fresh {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-warning {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .status-expired {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .btn-delete {
+            padding: 0.5rem 1rem;
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background: #c53030;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .storage-status {
+            width: 100%;
+            text-align: right;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.4rem;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .insight-card h4 {
+            margin-bottom: 0.35rem;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .insight-card p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .insight-card small {
+            color: var(--text-muted);
+        }
+
+        .priority-board {
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .priority-metric {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .priority-title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .priority-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .priority-progress {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--primary) 15%, var(--surface));
+            overflow: hidden;
+        }
+
+        .priority-progress span {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            transition: width 0.3s ease;
+        }
+
+        .priority-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 0.6rem;
+        }
+
+        .priority-list li {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.7rem;
+            background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .priority-list small {
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .priority-tag {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .no-alerts {
+            color: var(--text-muted);
+        }
+
+        .alert-banner {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .alert-item {
+            padding: 1rem;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-critical {
+            background: #fed7d7;
+            border-left: 4px solid #f56565;
+        }
+
+        .alert-warning {
+            background: #feebc8;
+            border-left: 4px solid #ecc94b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #718096;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .priority-board {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .nav-user {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .role-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Login Page -->
+        <div id="loginPage" class="login-container">
+            <div class="login-box animate-pop">
+                <div class="login-topbar">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark Mode</button>
+                </div>
+                <div class="logo-container">
+                    <div class="main-logo">📦 Smart Inventory Optimisor</div>
+                    <p class="tagline">Intelligent Stock Management for Everyone</p>
+                </div>
+                
+                <div class="role-cards">
+                    <div class="role-card active" onclick="setUserType('admin')">
+                        <div class="role-icon">👑</div>
+                        <div class="role-title">Admin</div>
+                        <div class="role-desc">Full Access</div>
+                    </div>
+                    <div class="role-card" onclick="setUserType('user')">
+                        <div class="role-icon">👤</div>
+                        <div class="role-title">User</div>
+                        <div class="role-desc">View Only</div>
+                    </div>
+                    <div class="role-card" onclick="setUserType('manager')">
+                        <div class="role-icon">📊</div>
+                        <div class="role-title">Manager</div>
+                        <div class="role-desc">Reports Only</div>
+                    </div>
+                </div>
+                
+                <div class="credentials-box">
+                    <div class="credential-header">
+                        <span class="credential-icon">🔑</span>
+                        <span>Demo Credentials</span>
+                    </div>
+                    <div class="credential-grid">
+                        <div class="cred-item">
+                            <span class="role-badge admin">Admin</span>
+                            <code>admin / admin123</code>
+                        </div>
+                        <div class="cred-item">
+                            <span class="role-badge user">User</span>
+                            <code>user / user123</code>
+                        </div>
+                        <div class="cred-item">
+                            <span class="role-badge manager">Manager</span>
+                            <code>manager / manager123</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="loginForm" onsubmit="event.preventDefault(); enhancedLogin();">
+                    <div class="input-group">
+                        <label for="username">
+                            <span class="input-icon">👤</span>
+                            Username
+                        </label>
+                        <input type="text" id="username" placeholder="Enter your username" autocomplete="off">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="password">
+                            <span class="input-icon">🔒</span>
+                            Password
+                        </label>
+                        <input type="password" id="password" placeholder="Enter your password">
+                    </div>
+                    
+                    <div class="remember-forgot">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="remember">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="login-btn">
+                        <span>Login to Dashboard</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+                
+                <div class="features-mini">
+                    <div class="mini-feature">
+                        <span>🚀</span>
+                        <span>Real-time Tracking</span>
+                    </div>
+                    <div class="mini-feature">
+                        <span>📊</span>
+                        <span>Smart Reports</span>
+                    </div>
+                    <div class="mini-feature">
+                        <span>⚡</span>
+                        <span>Instant Alerts</span>
+                    </div>
+                </div>
+                
+                <div id="loginError" class="error-message">
+                    <span class="error-icon">⚠️</span>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="dashboard-container hidden">
+            <nav class="dashboard-nav">
+                <div class="nav-brand">📦 Smart Inventory Optimisor - Admin Panel</div>
+                <div class="nav-user">
+                    <span id="adminUserDisplay"></span>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark Mode</button>
+                    <button onclick="logout()" class="btn-logout">Logout</button>
+                </div>
+            </nav>
+            
+            <div class="dashboard-content">
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <p id="adminTotal">0</p>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Expiring Soon</h3>
+                        <p id="adminExpiring">0</p>
+                    </div>
+                    <div class="stat-card danger">
+                        <h3>Expired</h3>
+                        <p id="adminExpired">0</p>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>Fresh Stock</h3>
+                        <p id="adminFresh">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Low Stock</h3>
+                        <p id="adminLowStock">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Value</h3>
+                        <p id="adminValue">₹0</p>
+                    </div>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h4>📌 Action Needed</h4>
+                        <p id="adminActionNeeded">0</p>
+                        <small>Expired + Expiring Soon + Low Stock</small>
+                    </div>
+                    <div class="insight-card">
+                        <h4>💰 Avg Item Price</h4>
+                        <p id="adminAvgPrice">₹0</p>
+                        <small>Average unit price across products</small>
+                    </div>
+                </div>
+
+                <div class="priority-board">
+                    <div class="priority-metric">
+                        <div class="priority-title">🔥 Urgency Score</div>
+                        <div class="priority-value" id="adminUrgencyScore">0/100</div>
+                        <div class="priority-progress"><span id="adminUrgencyBar"></span></div>
+                        <small id="adminPotentialLoss">Potential loss: ₹0</small>
+                    </div>
+                    <div class="priority-metric">
+                        <div class="priority-title">🎯 Top 5 Critical Items</div>
+                        <ul id="adminPriorityList" class="priority-list"></ul>
+                    </div>
+                </div>
+                
+                <!-- Add Product Form -->
+                <div class="section-card">
+                    <div id="permissionNotice" class="alert-banner" style="display: none;"></div>
+                    <h2>➕ Add New Product</h2>
+                    <form id="addProductForm" class="product-form" onsubmit="addProduct(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Product Name*</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Category*</label>
+                                <select id="category" required>
+                                    <option value="Medicine">Medicine</option>
+                                    <option value="Grocery">Grocery</option>
+                                    <option value="Dairy">Dairy</option>
+                                    <option value="Beverages">Beverages</option>
+                                    <option value="Personal Care">Personal Care</option>
+                                    <option value="Medical Supply">Medical Supply</option>
+                                    <option value="Cosmetics">Cosmetics</option>
+                                    <option value="Health Supplement">Health Supplement</option>
+                                    <option value="Medical Device">Medical Device</option>
+                                    <option value="Baby Care">Baby Care</option>
+                                    <option value="Frozen Food">Frozen Food</option>
+                                    <option value="Snacks">Snacks</option>
+                                    <option value="Household">Household</option>
+                                    <option value="Pet Care">Pet Care</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Quantity*</label>
+                                <input type="number" id="quantity" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Price (₹)*</label>
+                                <input type="number" id="price" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Expiry Date*</label>
+                                <input type="date" id="expiryDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Batch No*</label>
+                                <input type="text" id="batchNo" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Manufacturer</label>
+                            <input type="text" id="manufacturer" value="Unknown">
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Add Product</button>
+                    </form>
+                </div>
+                
+                <!-- Inventory Table -->
+                <div class="section-card">
+                    <h2>📋 Inventory Management</h2>
+                    
+                    <div class="table-controls">
+                        <input type="text" id="adminSearch" placeholder="🔍 Search products..." class="search-box" onkeyup="searchProducts()">
+                        <div class="filter-buttons">
+                            <button onclick="filterProducts('all')" class="btn-filter">All</button>
+                            <button onclick="filterProducts('expiring')" class="btn-filter">Expiring Soon</button>
+                            <button onclick="filterProducts('expired')" class="btn-filter">Expired</button>
+                            <button onclick="filterProducts('lowstock')" class="btn-filter">Low Stock</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="adminTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable('id')">ID</th>
+                                    <th onclick="sortTable('name')">Name</th>
+                                    <th onclick="sortTable('category')">Category</th>
+                                    <th onclick="sortTable('quantity')">Qty</th>
+                                    <th onclick="sortTable('price')">Price</th>
+                                    <th onclick="sortTable('expiryDate')">Expiry Date</th>
+                                    <th>Batch No</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button id="btnGenerateReport" onclick="generateReport()" class="btn-secondary">📄 Generate Report</button>
+                    <button id="btnExportCsv" onclick="exportCSV()" class="btn-secondary">⬇️ Export CSV</button>
+                    <button id="btnSmartRestock" onclick="generateSmartRestockPlan()" class="btn-secondary">🧠 Smart Restock Plan</button>
+                    <button id="btnCriticalView" onclick="showCriticalOnly()" class="btn-secondary">🎯 Show Critical Only</button>
+                    <button id="btnBackup" onclick="createDataBackup()" class="btn-secondary">🛡️ Backup</button>
+                    <button id="btnRestore" onclick="restoreDataBackup()" class="btn-secondary">♻️ Restore Backup</button>
+                    <button id="btnClearFilters" onclick="clearAdminFilters()" class="btn-secondary">🧹 Clear Filters</button>
+                    <button id="btnRefresh" onclick="refreshData()" class="btn-secondary">🔄 Refresh</button>
+                    <div id="storageStatus" class="storage-status">Storage: Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Dashboard -->
+        <div id="userDashboard" class="dashboard-container hidden">
+            <nav class="dashboard-nav">
+                <div class="nav-brand">📦 Smart Inventory Optimisor - User View</div>
+                <div class="nav-user">
+                    <span id="userUserDisplay"></span>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle color theme">🌙 Dark Mode</button>
+                    <button onclick="logout()" class="btn-logout">Logout</button>
+                </div>
+            </nav>
+            
+            <div class="dashboard-content">
+                <!-- Alert Banner -->
+                <div id="alertBanner" class="alert-banner"></div>
+
+                <div class="priority-board" style="margin-bottom: 1rem;">
+                    <div class="priority-metric">
+                        <div class="priority-title">📌 Your Focus Today</div>
+                        <div class="priority-value" id="userUrgentCount">0</div>
+                        <small>Items requiring immediate attention</small>
+                    </div>
+                    <div class="priority-metric">
+                        <div class="priority-title">🧾 Most Urgent Items</div>
+                        <ul id="userPriorityList" class="priority-list"></ul>
+                    </div>
+                </div>
+                
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <p id="userTotal">0</p>
+                    </div>
+                    <div class="stat-card warning">
+                        <h3>Expiring Soon</h3>
+                        <p id="userExpiring">0</p>
+                    </div>
+                    <div class="stat-card danger">
+                        <h3>Expired</h3>
+                        <p id="userExpired">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Low Stock</h3>
+                        <p id="userLowStock">0</p>
+                    </div>
+                </div>
+                
+                <!-- Expiry Alerts -->
+                <div class="section-card">
+                    <h2>🚨 Expiry Alerts</h2>
+                    <div id="alertsList" class="alerts-list"></div>
+                </div>
+                
+                <!-- Product View -->
+                <div class="section-card">
+                    <h2>📋 Available Products</h2>
+                    
+                    <div class="table-controls">
+                        <input type="text" id="userSearch" placeholder="🔍 Search products..." class="search-box" onkeyup="userSearch()">
+                        <select id="categoryFilter" onchange="filterByCategory()" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="Medicine">Medicine</option>
+                            <option value="Grocery">Grocery</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Personal Care">Personal Care</option>
+                            <option value="Medical Supply">Medical Supply</option>
+                            <option value="Cosmetics">Cosmetics</option>
+                            <option value="Health Supplement">Health Supplement</option>
+                            <option value="Medical Device">Medical Device</option>
+                            <option value="Baby Care">Baby Care</option>
+                            <option value="Frozen Food">Frozen Food</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Household">Household</option>
+                            <option value="Pet Care">Pet Care</option>
+                        </select>
+                        <button onclick="clearUserFilters()" class="btn-filter">Reset</button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="userTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="userSortTable('name')">Name</th>
+                                    <th onclick="userSortTable('category')">Category</th>
+                                    <th onclick="userSortTable('quantity')">Quantity</th>
+                                    <th onclick="userSortTable('price')">Price</th>
+                                    <th onclick="userSortTable('expiryDate')">Expiry Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        // Products with realistic expiry dates for 2026
+        let products = [
+            // EXPIRED PRODUCTS (Red) - Dates in 2025 or early 2026
+            {id: 1, name: "Paracetamol 500mg", category: "Medicine", quantity: 45, price: 25.99, expiryDate: "2025-12-15", batchNo: "MED25001", manufacturer: "Cipla"},
+            {id: 2, name: "Amoxicillin 250mg", category: "Medicine", quantity: 30, price: 89.99, expiryDate: "2025-10-20", batchNo: "MED25002", manufacturer: "Sun Pharma"},
+            {id: 3, name: "Cough Syrup", category: "Medicine", quantity: 22, price: 120.00, expiryDate: "2025-11-05", batchNo: "MED25045", manufacturer: "Abbott"},
+            {id: 4, name: "Antibiotic Cream", category: "Medicine", quantity: 18, price: 85.00, expiryDate: "2025-09-30", batchNo: "MED25102", manufacturer: "GSK"},
+            {id: 5, name: "Vitamin C Tablets", category: "Medicine", quantity: 60, price: 45.50, expiryDate: "2025-08-15", batchNo: "MED25110", manufacturer: "Dabur"},
+            {id: 6, name: "Eye Drops", category: "Medicine", quantity: 25, price: 65.00, expiryDate: "2025-07-22", batchNo: "MED25120", manufacturer: "Alcon"},
+            {id: 7, name: "Pain Relief Gel", category: "Medicine", quantity: 35, price: 95.00, expiryDate: "2025-06-18", batchNo: "MED25130", manufacturer: "Volini"},
+            {id: 8, name: "Antacid Tablets", category: "Medicine", quantity: 80, price: 30.00, expiryDate: "2025-05-10", batchNo: "MED25140", manufacturer: "Digene"},
+            {id: 9, name: "Winter Care Pack", category: "Medicine", quantity: 15, price: 350.00, expiryDate: "2026-01-15", batchNo: "MED26001", manufacturer: "Cipla"},
+            {id: 10, name: "Flu Medicine", category: "Medicine", quantity: 25, price: 120.00, expiryDate: "2026-02-10", batchNo: "MED26002", manufacturer: "Sun Pharma"},
+            
+            // EXPIRING SOON (Yellow) - March-April 2026 (within 30-60 days)
+            {id: 11, name: "Insulin Injection", category: "Medicine", quantity: 15, price: 450.00, expiryDate: "2026-03-15", batchNo: "MED26003", manufacturer: "Novo Nordisk"},
+            {id: 12, name: "Milk Packet", category: "Dairy", quantity: 25, price: 54.50, expiryDate: "2026-03-18", batchNo: "DRY26001", manufacturer: "Amul"},
+            {id: 13, name: "Greek Yogurt", category: "Dairy", quantity: 18, price: 80.00, expiryDate: "2026-03-20", batchNo: "DRY26002", manufacturer: "Mother Dairy"},
+            {id: 14, name: "Whole Wheat Bread", category: "Grocery", quantity: 15, price: 35.00, expiryDate: "2026-03-22", batchNo: "GRC26003", manufacturer: "Britannia"},
+            {id: 15, name: "Orange Juice", category: "Beverages", quantity: 30, price: 60.00, expiryDate: "2026-03-25", batchNo: "BEV26001", manufacturer: "Tropicana"},
+            {id: 16, name: "Pasta", category: "Grocery", quantity: 40, price: 45.00, expiryDate: "2026-03-28", batchNo: "GRC26004", manufacturer: "Barilla"},
+            {id: 17, name: "Cheese Slices", category: "Dairy", quantity: 22, price: 120.00, expiryDate: "2026-03-30", batchNo: "DRY26003", manufacturer: "Amul"},
+            {id: 18, name: "Probiotic Drink", category: "Beverages", quantity: 28, price: 40.00, expiryDate: "2026-04-02", batchNo: "BEV26002", manufacturer: "Yakult"},
+            {id: 19, name: "Butter", category: "Dairy", quantity: 20, price: 55.00, expiryDate: "2026-04-05", batchNo: "DRY26004", manufacturer: "Amul"},
+            {id: 20, name: "Cold Cream", category: "Cosmetics", quantity: 15, price: 85.00, expiryDate: "2026-04-08", batchNo: "COS26001", manufacturer: "Ponds"},
+            {id: 21, name: "Toothpaste", category: "Personal Care", quantity: 50, price: 65.00, expiryDate: "2026-04-10", batchNo: "PCR26001", manufacturer: "Colgate"},
+            {id: 22, name: "Shampoo", category: "Personal Care", quantity: 35, price: 120.00, expiryDate: "2026-04-12", batchNo: "PCR26002", manufacturer: "Dove"},
+            {id: 23, name: "Face Wash", category: "Cosmetics", quantity: 25, price: 130.00, expiryDate: "2026-04-15", batchNo: "COS26002", manufacturer: "Himalaya"},
+            {id: 24, name: "Moisturizer", category: "Cosmetics", quantity: 20, price: 160.00, expiryDate: "2026-04-18", batchNo: "COS26003", manufacturer: "Nivea"},
+            {id: 25, name: "Sunscreen Lotion", category: "Cosmetics", quantity: 18, price: 220.00, expiryDate: "2026-04-20", batchNo: "COS26004", manufacturer: "Lotus"},
+            
+            // FRESH PRODUCTS (Green) - May 2026 onwards
+            {id: 26, name: "Aspirin 100mg", category: "Medicine", quantity: 150, price: 15.50, expiryDate: "2026-08-15", batchNo: "MED26004", manufacturer: "Bayer"},
+            {id: 27, name: "Paracetamol 650mg", category: "Medicine", quantity: 200, price: 30.99, expiryDate: "2026-09-20", batchNo: "MED26005", manufacturer: "Cipla"},
+            {id: 28, name: "Cough Drops", category: "Medicine", quantity: 120, price: 25.00, expiryDate: "2026-07-10", batchNo: "MED26006", manufacturer: "Halls"},
+            {id: 29, name: "Band-Aids", category: "Medical Supply", quantity: 100, price: 45.00, expiryDate: "2027-01-30", batchNo: "MED27001", manufacturer: "Johnson & Johnson"},
+            {id: 30, name: "Antiseptic Cream", category: "Medicine", quantity: 55, price: 70.00, expiryDate: "2026-08-15", batchNo: "MED26007", manufacturer: "Savlon"},
+            {id: 31, name: "Multivitamin Tablets", category: "Medicine", quantity: 90, price: 180.00, expiryDate: "2026-10-25", batchNo: "MED26008", manufacturer: "Supradyn"},
+            {id: 32, name: "Protein Powder", category: "Health Supplement", quantity: 25, price: 550.00, expiryDate: "2026-09-30", batchNo: "HEALTH26001", manufacturer: "Optimum Nutrition"},
+            {id: 33, name: "Mineral Water", category: "Beverages", quantity: 200, price: 20.00, expiryDate: "2026-08-01", batchNo: "BEV26003", manufacturer: "Bisleri"},
+            {id: 34, name: "Energy Drink", category: "Beverages", quantity: 60, price: 50.00, expiryDate: "2026-07-15", batchNo: "BEV26004", manufacturer: "Red Bull"},
+            {id: 35, name: "Hand Sanitizer", category: "Personal Care", quantity: 150, price: 35.00, expiryDate: "2026-11-20", batchNo: "PCR26003", manufacturer: "Lifebuoy"},
+            {id: 36, name: "Face Mask (50 pcs)", category: "Medical Supply", quantity: 80, price: 250.00, expiryDate: "2026-12-15", batchNo: "MED26009", manufacturer: "3M"},
+            {id: 37, name: "Digital Thermometer", category: "Medical Device", quantity: 30, price: 350.00, expiryDate: "2027-02-10", batchNo: "DEV27001", manufacturer: "Omron"},
+            {id: 38, name: "Blood Pressure Monitor", category: "Medical Device", quantity: 15, price: 1800.00, expiryDate: "2027-03-20", batchNo: "DEV27002", manufacturer: "Dr. Morepen"},
+            {id: 39, name: "Glucose Meter", category: "Medical Device", quantity: 20, price: 1200.00, expiryDate: "2026-12-30", batchNo: "DEV26001", manufacturer: "Accu-Chek"},
+            {id: 40, name: "Wheat Flour", category: "Grocery", quantity: 85, price: 55.00, expiryDate: "2026-06-15", batchNo: "GRC26005", manufacturer: "Ashirwad"},
+            {id: 41, name: "Rice (5kg)", category: "Grocery", quantity: 40, price: 300.00, expiryDate: "2026-07-20", batchNo: "GRC26006", manufacturer: "India Gate"},
+            {id: 42, name: "Cooking Oil", category: "Grocery", quantity: 55, price: 120.00, expiryDate: "2026-08-10", batchNo: "GRC26007", manufacturer: "Fortune"},
+            {id: 43, name: "Sugar", category: "Grocery", quantity: 110, price: 45.00, expiryDate: "2026-09-25", batchNo: "GRC26008", manufacturer: "Parry's"},
+            {id: 44, name: "Tea Powder", category: "Grocery", quantity: 70, price: 85.00, expiryDate: "2026-08-05", batchNo: "GRC26009", manufacturer: "Tata Tea"},
+            {id: 45, name: "Coffee Powder", category: "Grocery", quantity: 45, price: 150.00, expiryDate: "2026-07-12", batchNo: "GRC26010", manufacturer: "Nescafe"},
+            {id: 46, name: "Baby Diapers", category: "Baby Care", quantity: 60, price: 450.00, expiryDate: "2026-10-28", batchNo: "BABY26001", manufacturer: "Huggies"},
+            {id: 47, name: "Baby Food", category: "Baby Care", quantity: 35, price: 180.00, expiryDate: "2026-08-18", batchNo: "BABY26002", manufacturer: "Cerelac"},
+            {id: 48, name: "Soap (pack of 3)", category: "Personal Care", quantity: 120, price: 60.00, expiryDate: "2026-09-30", batchNo: "PCR26004", manufacturer: "Lux"},
+            {id: 49, name: "Hair Oil", category: "Personal Care", quantity: 65, price: 95.00, expiryDate: "2026-08-22", batchNo: "PCR26005", manufacturer: "Parachute"},
+            {id: 50, name: "First Aid Kit", category: "Medical Supply", quantity: 25, price: 350.00, expiryDate: "2026-11-20", batchNo: "MED26010", manufacturer: "Johnson & Johnson"},
+
+            // ADDITIONAL PRODUCTS - 2026+ EXPIRY DATES
+            {id: 51, name: "Electrolyte Powder", category: "Health Supplement", quantity: 48, price: 220.00, expiryDate: "2026-09-12", batchNo: "HEALTH26002", manufacturer: "Fast&Up"},
+            {id: 52, name: "Omega 3 Capsules", category: "Health Supplement", quantity: 36, price: 480.00, expiryDate: "2027-01-10", batchNo: "HEALTH27001", manufacturer: "TrueBasics"},
+            {id: 53, name: "Vitamin D3 Drops", category: "Medicine", quantity: 30, price: 175.00, expiryDate: "2026-10-02", batchNo: "MED26011", manufacturer: "Mankind"},
+            {id: 54, name: "Nasal Spray", category: "Medicine", quantity: 22, price: 160.00, expiryDate: "2026-07-19", batchNo: "MED26012", manufacturer: "Himalaya"},
+            {id: 55, name: "Pulse Oximeter", category: "Medical Device", quantity: 18, price: 999.00, expiryDate: "2027-04-22", batchNo: "DEV27003", manufacturer: "Dr Trust"},
+            {id: 56, name: "Nebulizer", category: "Medical Device", quantity: 12, price: 2200.00, expiryDate: "2027-06-15", batchNo: "DEV27004", manufacturer: "Omron"},
+            {id: 57, name: "Surgical Gloves", category: "Medical Supply", quantity: 140, price: 180.00, expiryDate: "2026-12-28", batchNo: "SUP26001", manufacturer: "SafeCare"},
+            {id: 58, name: "Sterile Gauze", category: "Medical Supply", quantity: 95, price: 85.00, expiryDate: "2026-08-14", batchNo: "SUP26002", manufacturer: "Romsons"},
+            {id: 59, name: "Disinfectant Liquid", category: "Household", quantity: 75, price: 210.00, expiryDate: "2026-11-05", batchNo: "HSE26001", manufacturer: "Dettol"},
+            {id: 60, name: "Dishwash Liquid", category: "Household", quantity: 68, price: 120.00, expiryDate: "2027-02-12", batchNo: "HSE27001", manufacturer: "Vim"},
+            {id: 61, name: "Laundry Detergent", category: "Household", quantity: 52, price: 340.00, expiryDate: "2027-03-08", batchNo: "HSE27002", manufacturer: "Surf Excel"},
+            {id: 62, name: "Floor Cleaner", category: "Household", quantity: 46, price: 185.00, expiryDate: "2026-10-30", batchNo: "HSE26002", manufacturer: "Lizol"},
+            {id: 63, name: "Frozen Peas", category: "Frozen Food", quantity: 40, price: 95.00, expiryDate: "2026-06-30", batchNo: "FRZ26001", manufacturer: "Safal"},
+            {id: 64, name: "Frozen Corn", category: "Frozen Food", quantity: 38, price: 90.00, expiryDate: "2026-07-18", batchNo: "FRZ26002", manufacturer: "Safal"},
+            {id: 65, name: "Frozen Chicken Nuggets", category: "Frozen Food", quantity: 26, price: 260.00, expiryDate: "2026-09-22", batchNo: "FRZ26003", manufacturer: "Godrej"},
+            {id: 66, name: "Ice Cream Tub", category: "Frozen Food", quantity: 24, price: 180.00, expiryDate: "2026-08-09", batchNo: "FRZ26004", manufacturer: "Amul"},
+            {id: 67, name: "Potato Chips", category: "Snacks", quantity: 130, price: 20.00, expiryDate: "2026-05-28", batchNo: "SNK26001", manufacturer: "Lays"},
+            {id: 68, name: "Salted Peanuts", category: "Snacks", quantity: 96, price: 45.00, expiryDate: "2026-07-25", batchNo: "SNK26002", manufacturer: "Haldiram"},
+            {id: 69, name: "Protein Bar", category: "Snacks", quantity: 72, price: 65.00, expiryDate: "2026-11-16", batchNo: "SNK26003", manufacturer: "Yoga Bar"},
+            {id: 70, name: "Roasted Makhana", category: "Snacks", quantity: 55, price: 110.00, expiryDate: "2026-10-05", batchNo: "SNK26004", manufacturer: "Too Yumm"},
+            {id: 71, name: "Dog Food Pack", category: "Pet Care", quantity: 44, price: 650.00, expiryDate: "2027-01-24", batchNo: "PET27001", manufacturer: "Pedigree"},
+            {id: 72, name: "Cat Litter", category: "Pet Care", quantity: 34, price: 420.00, expiryDate: "2027-05-10", batchNo: "PET27002", manufacturer: "Whiskas"},
+            {id: 73, name: "Pet Shampoo", category: "Pet Care", quantity: 29, price: 280.00, expiryDate: "2026-12-01", batchNo: "PET26001", manufacturer: "Himalaya"},
+            {id: 74, name: "Puppy Biscuits", category: "Pet Care", quantity: 60, price: 150.00, expiryDate: "2026-09-18", batchNo: "PET26002", manufacturer: "Drools"},
+            {id: 75, name: "Baby Wipes", category: "Baby Care", quantity: 88, price: 140.00, expiryDate: "2026-08-27", batchNo: "BABY26003", manufacturer: "Pampers"},
+            {id: 76, name: "Baby Lotion", category: "Baby Care", quantity: 42, price: 230.00, expiryDate: "2027-03-14", batchNo: "BABY27001", manufacturer: "Johnson's"},
+            {id: 77, name: "Baby Soap", category: "Baby Care", quantity: 50, price: 95.00, expiryDate: "2026-10-11", batchNo: "BABY26004", manufacturer: "Dove Baby"},
+            {id: 78, name: "Baby Powder", category: "Baby Care", quantity: 47, price: 125.00, expiryDate: "2027-02-08", batchNo: "BABY27002", manufacturer: "Chicco"},
+            {id: 79, name: "Face Serum", category: "Cosmetics", quantity: 33, price: 399.00, expiryDate: "2027-04-05", batchNo: "COS27001", manufacturer: "Lakme"},
+            {id: 80, name: "Lip Balm", category: "Cosmetics", quantity: 78, price: 90.00, expiryDate: "2026-11-09", batchNo: "COS26005", manufacturer: "Maybelline"},
+            {id: 81, name: "Sunscreen SPF 50", category: "Cosmetics", quantity: 39, price: 320.00, expiryDate: "2027-01-20", batchNo: "COS27002", manufacturer: "Neutrogena"},
+            {id: 82, name: "Aloe Vera Gel", category: "Cosmetics", quantity: 54, price: 180.00, expiryDate: "2026-12-22", batchNo: "COS26006", manufacturer: "Patanjali"},
+            {id: 83, name: "Multigrain Bread", category: "Grocery", quantity: 32, price: 48.00, expiryDate: "2026-03-26", batchNo: "GRC26011", manufacturer: "Harvest Gold"},
+            {id: 84, name: "Oats", category: "Grocery", quantity: 58, price: 165.00, expiryDate: "2026-10-17", batchNo: "GRC26012", manufacturer: "Quaker"},
+            {id: 85, name: "Almond Milk", category: "Beverages", quantity: 35, price: 210.00, expiryDate: "2026-06-19", batchNo: "BEV26005", manufacturer: "So Good"},
+            {id: 86, name: "Green Tea", category: "Beverages", quantity: 62, price: 199.00, expiryDate: "2027-03-01", batchNo: "BEV27001", manufacturer: "Tetley"},
+            {id: 87, name: "Cheddar Cheese Block", category: "Dairy", quantity: 28, price: 260.00, expiryDate: "2026-05-30", batchNo: "DRY26005", manufacturer: "Amul"},
+            {id: 88, name: "Paneer", category: "Dairy", quantity: 45, price: 85.00, expiryDate: "2026-04-28", batchNo: "DRY26006", manufacturer: "Mother Dairy"},
+            {id: 89, name: "Pain Relief Spray", category: "Medicine", quantity: 37, price: 145.00, expiryDate: "2026-09-07", batchNo: "MED26013", manufacturer: "Moov"},
+            {id: 90, name: "Oral Rehydration Salts", category: "Medicine", quantity: 105, price: 22.00, expiryDate: "2026-08-25", batchNo: "MED26014", manufacturer: "Electral"},
+            {id: 91, name: "Calcium Tablets", category: "Health Supplement", quantity: 49, price: 240.00, expiryDate: "2027-02-18", batchNo: "HEALTH27002", manufacturer: "Shelcal"},
+            {id: 92, name: "Iron Supplements", category: "Health Supplement", quantity: 41, price: 210.00, expiryDate: "2026-11-28", batchNo: "HEALTH26003", manufacturer: "Zydus"},
+            {id: 93, name: "Infrared Thermometer", category: "Medical Device", quantity: 14, price: 1650.00, expiryDate: "2027-06-30", batchNo: "DEV27005", manufacturer: "BPL"},
+            {id: 94, name: "Portable Weighing Scale", category: "Medical Device", quantity: 26, price: 1350.00, expiryDate: "2027-05-19", batchNo: "DEV27006", manufacturer: "HealthSense"},
+            {id: 95, name: "Antibacterial Handwash", category: "Personal Care", quantity: 84, price: 110.00, expiryDate: "2026-10-13", batchNo: "PCR26006", manufacturer: "Lifebuoy"},
+            {id: 96, name: "Conditioner", category: "Personal Care", quantity: 43, price: 210.00, expiryDate: "2027-01-08", batchNo: "PCR27001", manufacturer: "Tresemme"},
+            {id: 97, name: "Toilet Cleaner", category: "Household", quantity: 64, price: 150.00, expiryDate: "2026-12-06", batchNo: "HSE26003", manufacturer: "Harpic"},
+            {id: 98, name: "Air Freshener", category: "Household", quantity: 36, price: 190.00, expiryDate: "2027-03-26", batchNo: "HSE27003", manufacturer: "Godrej Aer"},
+            {id: 99, name: "Digestive Biscuits", category: "Snacks", quantity: 92, price: 35.00, expiryDate: "2026-09-02", batchNo: "SNK26005", manufacturer: "Britannia"},
+            {id: 100, name: "Frozen Mixed Veggies", category: "Frozen Food", quantity: 31, price: 145.00, expiryDate: "2026-08-31", batchNo: "FRZ26005", manufacturer: "ITC Master Chef"},
+        ];
+
+        let currentUser = null;
+        let currentUserRole = null;
+        let currentSortKey = 'id';
+        let currentSortOrder = 'asc';
+        let currentFilter = 'all';
+        let currentUserSortKey = 'name';
+        let currentUserSortOrder = 'asc';
+        let selectedUserType = 'admin';
+        const THEME_STORAGE_KEY = 'smartInventoryOptimisorTheme';
+        const PRODUCTS_STORAGE_KEY = 'smartInventoryOptimisorProducts';
+        const PRODUCTS_BACKUP_KEY = 'smartInventoryOptimisorProductsBackup';
+        const PRODUCTS_LAST_SAVE_KEY = 'smartInventoryOptimisorProductsLastSave';
+        const LOW_STOCK_THRESHOLD = 20;
+        const defaultProducts = JSON.parse(JSON.stringify(products));
+        const rolePermissions = {
+            admin: {
+                canAddProduct: true,
+                canDeleteProduct: true,
+                canGenerateReport: true,
+                canExportCsv: true,
+                canUseSmartActions: true,
+                canBackupRestore: true,
+                canViewPermissionNotice: false
+            },
+            manager: {
+                canAddProduct: false,
+                canDeleteProduct: false,
+                canGenerateReport: true,
+                canExportCsv: true,
+                canUseSmartActions: true,
+                canBackupRestore: true,
+                canViewPermissionNotice: true
+            },
+            user: {
+                canAddProduct: false,
+                canDeleteProduct: false,
+                canGenerateReport: false,
+                canExportCsv: false,
+                canUseSmartActions: false,
+                canBackupRestore: false,
+                canViewPermissionNotice: false
+            }
+        };
+
+        function updateStorageStatus(message) {
+            const statusLabel = document.getElementById('storageStatus');
+            if (!statusLabel) return;
+
+            if (message) {
+                statusLabel.textContent = message;
+                return;
+            }
+
+            const lastSaved = localStorage.getItem(PRODUCTS_LAST_SAVE_KEY);
+            if (lastSaved) {
+                statusLabel.textContent = `Last saved: ${new Date(lastSaved).toLocaleString()}`;
+            } else {
+                statusLabel.textContent = 'Storage: Not saved yet';
+            }
+        }
+
+        function saveProductsToStorage() {
+            localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+            const savedAt = new Date().toISOString();
+            localStorage.setItem(PRODUCTS_LAST_SAVE_KEY, savedAt);
+            updateStorageStatus();
+        }
+
+        function loadProductsFromStorage() {
+            const savedProducts = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+            if (!savedProducts) {
+                saveProductsToStorage();
+                return;
+            }
+
+            try {
+                const parsedProducts = JSON.parse(savedProducts);
+                if (Array.isArray(parsedProducts) && parsedProducts.length > 0) {
+                    products = parsedProducts;
+                } else {
+                    products = JSON.parse(JSON.stringify(defaultProducts));
+                    saveProductsToStorage();
+                }
+            } catch (error) {
+                products = JSON.parse(JSON.stringify(defaultProducts));
+                saveProductsToStorage();
+            }
+        }
+
+        function createDataBackup() {
+            if (!getCurrentPermissions().canBackupRestore) {
+                alert('You do not have permission to create backups.');
+                return;
+            }
+
+            const backupPayload = {
+                createdAt: new Date().toISOString(),
+                totalProducts: products.length,
+                products: JSON.parse(JSON.stringify(products))
+            };
+
+            localStorage.setItem(PRODUCTS_BACKUP_KEY, JSON.stringify(backupPayload));
+            updateStorageStatus(`Backup created: ${new Date(backupPayload.createdAt).toLocaleString()}`);
+            alert(`✅ Backup saved successfully for ${products.length} products.`);
+        }
+
+        function restoreDataBackup() {
+            if (!getCurrentPermissions().canBackupRestore) {
+                alert('You do not have permission to restore backups.');
+                return;
+            }
+
+            const backupRaw = localStorage.getItem(PRODUCTS_BACKUP_KEY);
+            if (!backupRaw) {
+                alert('No backup found. Please create a backup first.');
+                return;
+            }
+
+            try {
+                const backupPayload = JSON.parse(backupRaw);
+                if (!backupPayload || !Array.isArray(backupPayload.products) || backupPayload.products.length === 0) {
+                    alert('Backup data is invalid.');
+                    return;
+                }
+
+                if (!confirm('Restore the latest backup? This will overwrite current inventory data.')) {
+                    return;
+                }
+
+                products = JSON.parse(JSON.stringify(backupPayload.products));
+                saveProductsToStorage();
+                refreshData();
+                updateStorageStatus(`Backup restored: ${new Date().toLocaleString()}`);
+                alert(`✅ Backup restored successfully (${products.length} products).`);
+            } catch (error) {
+                alert('Unable to restore backup. Backup data appears corrupted.');
+            }
+        }
+
+        function getCurrentPermissions() {
+            return rolePermissions[currentUserRole] || rolePermissions.user;
+        }
+
+        function applyRolePermissions() {
+            const permissions = getCurrentPermissions();
+            const addProductForm = document.getElementById('addProductForm');
+            const addInputs = addProductForm ? addProductForm.querySelectorAll('input, select, button') : [];
+            const permissionNotice = document.getElementById('permissionNotice');
+            const generateBtn = document.getElementById('btnGenerateReport');
+            const exportBtn = document.getElementById('btnExportCsv');
+            const smartRestockBtn = document.getElementById('btnSmartRestock');
+            const criticalViewBtn = document.getElementById('btnCriticalView');
+            const backupBtn = document.getElementById('btnBackup');
+            const restoreBtn = document.getElementById('btnRestore');
+
+            addInputs.forEach(element => {
+                element.disabled = !permissions.canAddProduct;
+            });
+
+            if (permissionNotice) {
+                if (permissions.canViewPermissionNotice) {
+                    permissionNotice.style.display = 'block';
+                    permissionNotice.innerHTML = 'ℹ️ Manager mode: you can view inventory, filter data, and export reports. Adding/deleting products is restricted to Admin.';
+                } else {
+                    permissionNotice.style.display = 'none';
+                }
+            }
+
+            if (generateBtn) {
+                generateBtn.disabled = !permissions.canGenerateReport;
+                generateBtn.style.opacity = permissions.canGenerateReport ? '1' : '0.5';
+                generateBtn.style.cursor = permissions.canGenerateReport ? 'pointer' : 'not-allowed';
+            }
+
+            if (exportBtn) {
+                exportBtn.disabled = !permissions.canExportCsv;
+                exportBtn.style.opacity = permissions.canExportCsv ? '1' : '0.5';
+                exportBtn.style.cursor = permissions.canExportCsv ? 'pointer' : 'not-allowed';
+            }
+
+            if (smartRestockBtn) {
+                smartRestockBtn.disabled = !permissions.canUseSmartActions;
+                smartRestockBtn.style.opacity = permissions.canUseSmartActions ? '1' : '0.5';
+                smartRestockBtn.style.cursor = permissions.canUseSmartActions ? 'pointer' : 'not-allowed';
+            }
+
+            if (criticalViewBtn) {
+                criticalViewBtn.disabled = !permissions.canUseSmartActions;
+                criticalViewBtn.style.opacity = permissions.canUseSmartActions ? '1' : '0.5';
+                criticalViewBtn.style.cursor = permissions.canUseSmartActions ? 'pointer' : 'not-allowed';
+            }
+
+            if (backupBtn) {
+                backupBtn.disabled = !permissions.canBackupRestore;
+                backupBtn.style.opacity = permissions.canBackupRestore ? '1' : '0.5';
+                backupBtn.style.cursor = permissions.canBackupRestore ? 'pointer' : 'not-allowed';
+            }
+
+            if (restoreBtn) {
+                restoreBtn.disabled = !permissions.canBackupRestore;
+                restoreBtn.style.opacity = permissions.canBackupRestore ? '1' : '0.5';
+                restoreBtn.style.cursor = permissions.canBackupRestore ? 'pointer' : 'not-allowed';
+            }
+        }
+
+        // ==================== THEME FUNCTIONS ====================
+        function applyTheme(theme) {
+            document.body.classList.toggle('dark-mode', theme === 'dark');
+            const toggleButtons = document.querySelectorAll('.theme-toggle');
+            toggleButtons.forEach(button => {
+                button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+            });
+        }
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            const preferredDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const initialTheme = savedTheme || (preferredDark ? 'dark' : 'light');
+            applyTheme(initialTheme);
+        }
+
+        function toggleTheme() {
+            const nextTheme = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            applyTheme(nextTheme);
+        }
+
+        // ==================== LOGIN FUNCTIONS ====================
+        function setUserType(type) {
+            selectedUserType = type;
+            
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            const usernameField = document.getElementById('username');
+            const passwordField = document.getElementById('password');
+            
+            if (type === 'admin') {
+                usernameField.value = 'admin';
+                passwordField.value = 'admin123';
+            } else if (type === 'user') {
+                usernameField.value = 'user';
+                passwordField.value = 'user123';
+            } else if (type === 'manager') {
+                usernameField.value = 'manager';
+                passwordField.value = 'manager123';
+            }
+        }
+
+        function enhancedLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('errorText');
+
+            if (!username || !password) {
+                showError('Please enter both username and password');
+                return;
+            }
+
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = 'admin';
+                currentUserRole = 'admin';
+                if (remember) {
+                    localStorage.setItem('rememberedUser', username);
+                }
+                successfulLogin('admin');
+            } else if (username === 'user' && password === 'user123') {
+                currentUser = 'user';
+                currentUserRole = 'user';
+                if (remember) {
+                    localStorage.setItem('rememberedUser', username);
+                }
+                successfulLogin('user');
+            } else if (username === 'manager' && password === 'manager123') {
+                currentUser = 'manager';
+                currentUserRole = 'manager';
+                if (remember) {
+                    localStorage.setItem('rememberedUser', username);
+                }
+                successfulLogin('manager');
+            } else {
+                showError('Invalid username or password');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorDiv.classList.add('show');
+            
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        function successfulLogin(role) {
+            const loginBtn = document.querySelector('.login-btn');
+            loginBtn.innerHTML = '<span>Logging in...</span> <span class="btn-icon">⟳</span>';
+            
+            setTimeout(() => {
+                document.getElementById('loginPage').classList.add('hidden');
+                
+                if (role === 'admin') {
+                    document.getElementById('adminDashboard').classList.remove('hidden');
+                    document.getElementById('adminUserDisplay').textContent = 'Welcome, Admin';
+                    updateAdminDashboard();
+                    applyRolePermissions();
+                } else if (role === 'user') {
+                    document.getElementById('userDashboard').classList.remove('hidden');
+                    document.getElementById('userUserDisplay').textContent = 'Welcome, User';
+                    updateUserDashboard();
+                } else if (role === 'manager') {
+                    document.getElementById('adminDashboard').classList.remove('hidden');
+                    document.getElementById('adminUserDisplay').textContent = 'Welcome, Manager';
+                    updateAdminDashboard();
+                    applyRolePermissions();
+                }
+                
+                loginBtn.innerHTML = '<span>Login to Dashboard</span> <span class="btn-icon">→</span>';
+            }, 1000);
+        }
+
+        function logout() {
+            currentUser = null;
+            currentUserRole = null;
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('loginError').classList.remove('show');
+        }
+
+        // ==================== ADMIN FUNCTIONS ====================
+        function updateAdminDashboard() {
+            displayAdminProducts(products);
+            updateAdminStats();
+            updatePriorityInsights();
+        }
+
+        function updateAdminStats() {
+            const stats = calculateStats(products);
+            document.getElementById('adminTotal').textContent = stats.total;
+            document.getElementById('adminExpiring').textContent = stats.expiringSoon;
+            document.getElementById('adminExpired').textContent = stats.expired;
+            document.getElementById('adminFresh').textContent = stats.fresh;
+            document.getElementById('adminLowStock').textContent = calculateLowStockCount(products);
+            document.getElementById('adminValue').textContent = `₹${calculateInventoryValue(products).toFixed(2)}`;
+
+            const actionNeeded = stats.expired + stats.expiringSoon + calculateLowStockCount(products);
+            const avgPrice = products.length ? products.reduce((sum, item) => sum + item.price, 0) / products.length : 0;
+            document.getElementById('adminActionNeeded').textContent = actionNeeded;
+            document.getElementById('adminAvgPrice').textContent = `₹${avgPrice.toFixed(2)}`;
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+
+            if (!getCurrentPermissions().canAddProduct) {
+                alert('You do not have permission to add products. Please login as Admin.');
+                return;
+            }
+            
+            const newProduct = {
+                id: products.length + 1,
+                name: document.getElementById('name').value,
+                category: document.getElementById('category').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                price: parseFloat(document.getElementById('price').value),
+                expiryDate: document.getElementById('expiryDate').value,
+                batchNo: document.getElementById('batchNo').value,
+                manufacturer: document.getElementById('manufacturer').value || 'Unknown'
+            };
+            
+            products.push(newProduct);
+            saveProductsToStorage();
+            alert('✅ Product added successfully!');
+            document.getElementById('addProductForm').reset();
+            updateAdminDashboard();
+        }
+
+        function deleteProduct(id) {
+            if (!getCurrentPermissions().canDeleteProduct) {
+                alert('You do not have permission to delete products. Please login as Admin.');
+                return;
+            }
+
+            if (confirm('⚠️ Are you sure you want to delete this product?')) {
+                products = products.filter(p => p.id !== id);
+                saveProductsToStorage();
+                alert('Product deleted successfully!');
+                updateAdminDashboard();
+            }
+        }
+
+        function displayAdminProducts(productArray) {
+            const tbody = document.getElementById('adminTableBody');
+            if (!tbody) return;
+            
+            if (productArray.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="loading">No products found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            productArray.forEach(product => {
+                const canDeleteProduct = getCurrentPermissions().canDeleteProduct;
+                const actionButtonHtml = canDeleteProduct
+                    ? `<button class="btn-delete" onclick="deleteProduct(${product.id})">Delete</button>`
+                    : '<button class="btn-delete" disabled style="opacity:0.6; cursor:not-allowed;">Restricted</button>';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.quantity}</td>
+                    <td>₹${product.price.toFixed(2)}</td>
+                    <td>${formatDate(product.expiryDate)}</td>
+                    <td>${product.batchNo}</td>
+                    <td><span class="status-badge ${getStatusClass(product.expiryDate)}">${getStatusText(product.expiryDate)}</span></td>
+                    <td>${actionButtonHtml}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ==================== USER FUNCTIONS ====================
+        function updateUserDashboard() {
+            displayUserProducts(products);
+            updateUserStats();
+            updateAlerts();
+            updatePriorityInsights();
+        }
+
+        function getDaysUntilExpiry(expiryDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const expiry = new Date(expiryDate);
+            expiry.setHours(0, 0, 0, 0);
+
+            return Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function calculatePriorityScore(product) {
+            const days = getDaysUntilExpiry(product.expiryDate);
+            const lowStockRisk = product.quantity <= LOW_STOCK_THRESHOLD ? 18 : 0;
+
+            if (days < 0) return 100 + lowStockRisk;
+            if (days <= 7) return 90 + lowStockRisk;
+            if (days <= 15) return 75 + lowStockRisk;
+            if (days <= 30) return 55 + lowStockRisk;
+            if (days <= 60) return 30 + lowStockRisk;
+            return Math.max(5, lowStockRisk);
+        }
+
+        function getTopPriorityItems(limit = 5) {
+            return [...products]
+                .map(item => ({ ...item, priorityScore: calculatePriorityScore(item), daysUntilExpiry: getDaysUntilExpiry(item.expiryDate) }))
+                .sort((a, b) => b.priorityScore - a.priorityScore)
+                .slice(0, limit);
+        }
+
+        function updatePriorityInsights() {
+            const priorityItems = getTopPriorityItems(5);
+            const urgentItems = products.filter(item => calculatePriorityScore(item) >= 75);
+            const expiredValue = products
+                .filter(item => getDaysUntilExpiry(item.expiryDate) < 0)
+                .reduce((sum, item) => sum + (item.quantity * item.price), 0);
+            const urgencyScore = Math.min(100, Math.round((urgentItems.length / Math.max(products.length, 1)) * 100 + (expiredValue > 0 ? 15 : 0)));
+
+            const adminUrgencyScore = document.getElementById('adminUrgencyScore');
+            const adminUrgencyBar = document.getElementById('adminUrgencyBar');
+            const adminPotentialLoss = document.getElementById('adminPotentialLoss');
+            const adminPriorityList = document.getElementById('adminPriorityList');
+            const userUrgentCount = document.getElementById('userUrgentCount');
+            const userPriorityList = document.getElementById('userPriorityList');
+
+            if (adminUrgencyScore) adminUrgencyScore.textContent = `${urgencyScore}/100`;
+            if (adminUrgencyBar) adminUrgencyBar.style.width = `${urgencyScore}%`;
+            if (adminPotentialLoss) adminPotentialLoss.textContent = `Potential loss: ₹${expiredValue.toFixed(2)}`;
+
+            if (adminPriorityList) {
+                adminPriorityList.innerHTML = priorityItems.length
+                    ? priorityItems.map(item => {
+                        const dayText = item.daysUntilExpiry < 0 ? `${Math.abs(item.daysUntilExpiry)} days overdue` : `${item.daysUntilExpiry} days left`;
+                        const tag = item.daysUntilExpiry < 0 ? 'Expired' : item.daysUntilExpiry <= 15 ? 'Urgent' : 'Watch';
+                        return `<li><div><strong>${item.name}</strong><small>${item.category} • ${dayText} • Qty: ${item.quantity}</small></div><span class="priority-tag">${tag}</span></li>`;
+                    }).join('')
+                    : '<li><div><strong>No critical items</strong><small>Everything looks healthy.</small></div><span class="priority-tag">Good</span></li>';
+            }
+
+            if (userUrgentCount) userUrgentCount.textContent = String(urgentItems.length);
+            if (userPriorityList) {
+                userPriorityList.innerHTML = priorityItems.slice(0, 4).map(item => {
+                    const dayText = item.daysUntilExpiry < 0 ? `${Math.abs(item.daysUntilExpiry)} days overdue` : `${item.daysUntilExpiry} days left`;
+                    return `<li><div><strong>${item.name}</strong><small>${item.category} • ${dayText}</small></div><span class="priority-tag">P${Math.min(1 + Math.floor(item.priorityScore / 35), 3)}</span></li>`;
+                }).join('');
+            }
+        }
+
+        function updateUserStats() {
+            const stats = calculateStats(products);
+            document.getElementById('userTotal').textContent = stats.total;
+            document.getElementById('userExpiring').textContent = stats.expiringSoon;
+            document.getElementById('userExpired').textContent = stats.expired;
+            document.getElementById('userLowStock').textContent = calculateLowStockCount(products);
+        }
+
+        function updateAlerts() {
+            const banner = document.getElementById('alertBanner');
+            const alertsList = document.getElementById('alertsList');
+            const stats = calculateStats(products);
+            
+            if (stats.expired > 0 || stats.expiringSoon > 0) {
+                banner.style.display = 'block';
+                banner.innerHTML = `⚠️ ALERT: ${stats.expired} expired item(s) and ${stats.expiringSoon} item(s) expiring soon!`;
+            } else {
+                banner.style.display = 'none';
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+            const futureDate = thirtyDaysFromNow.toISOString().split('T')[0];
+            
+            const expiredProducts = products.filter(p => p.expiryDate < today);
+            const expiringProducts = products.filter(p => p.expiryDate >= today && p.expiryDate <= futureDate);
+            
+            alertsList.innerHTML = '';
+            
+            expiredProducts.forEach(p => {
+                alertsList.innerHTML += `
+                    <div class="alert-item alert-critical">
+                        <span>🚨 EXPIRED: ${p.name} (Batch: ${p.batchNo}) - Expired on ${formatDate(p.expiryDate)}</span>
+                    </div>
+                `;
+            });
+            
+            expiringProducts.forEach(p => {
+                const daysLeft = Math.ceil((new Date(p.expiryDate) - new Date()) / (1000 * 60 * 60 * 24));
+                alertsList.innerHTML += `
+                    <div class="alert-item alert-warning">
+                        <span>⚠️ EXPIRING SOON: ${p.name} - ${daysLeft} days left (${formatDate(p.expiryDate)})</span>
+                    </div>
+                `;
+            });
+            
+            if (expiredProducts.length === 0 && expiringProducts.length === 0) {
+                alertsList.innerHTML = '<p class="no-alerts">✅ No items expiring soon</p>';
+            }
+        }
+
+        function displayUserProducts(productArray) {
+            const tbody = document.getElementById('userTableBody');
+            if (!tbody) return;
+            
+            if (productArray.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="loading">No products found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            productArray.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.quantity}</td>
+                    <td>₹${product.price.toFixed(2)}</td>
+                    <td>${formatDate(product.expiryDate)}</td>
+                    <td><span class="status-badge ${getStatusClass(product.expiryDate)}">${getStatusText(product.expiryDate)}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterByCategory() {
+            const category = document.getElementById('categoryFilter').value;
+            if (!category) {
+                displayUserProducts(products);
+            } else {
+                const filtered = products.filter(p => p.category === category);
+                displayUserProducts(filtered);
+            }
+        }
+
+        function userSearch() {
+            const query = document.getElementById('userSearch').value.toLowerCase();
+            if (query.length < 2) {
+                displayUserProducts(products);
+                return;
+            }
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) ||
+                p.batchNo.toLowerCase().includes(query) ||
+                p.manufacturer.toLowerCase().includes(query)
+            );
+            displayUserProducts(filtered);
+        }
+
+        function userSortTable(key) {
+            if (currentUserSortKey === key) {
+                currentUserSortOrder = currentUserSortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentUserSortKey = key;
+                currentUserSortOrder = 'asc';
+            }
+            
+            const sorted = sortProducts(products, key, currentUserSortOrder);
+            displayUserProducts(sorted);
+        }
+
+        // ==================== SHARED FUNCTIONS ====================
+        function calculateStats(productArray) {
+            const today = new Date().toISOString().split('T')[0];
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+            const futureDate = thirtyDaysFromNow.toISOString().split('T')[0];
+            
+            let expired = 0, expiringSoon = 0, fresh = 0;
+            
+            productArray.forEach(p => {
+                if (p.expiryDate < today) expired++;
+                else if (p.expiryDate <= futureDate) expiringSoon++;
+                else fresh++;
+            });
+            
+            return { total: productArray.length, expired, expiringSoon, fresh };
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function isExpired(expiryDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const expiry = new Date(expiryDate);
+            expiry.setHours(0, 0, 0, 0);
+            
+            return expiry < today;
+        }
+
+        function getStatusClass(expiryDate) {
+            if (isExpired(expiryDate)) return 'status-expired';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const expiry = new Date(expiryDate);
+            expiry.setHours(0, 0, 0, 0);
+            
+            const diffTime = expiry - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays <= 30) return 'status-warning';
+            return 'status-fresh';
+        }
+
+        function getStatusText(expiryDate) {
+            if (isExpired(expiryDate)) return 'EXPIRED';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const expiry = new Date(expiryDate);
+            expiry.setHours(0, 0, 0, 0);
+            
+            const diffTime = expiry - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays <= 30) return `Expires in ${diffDays} days`;
+            return 'Fresh';
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('adminSearch').value.toLowerCase();
+            if (query.length < 2) {
+                filterProducts(currentFilter);
+                return;
+            }
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) ||
+                p.batchNo.toLowerCase().includes(query) ||
+                p.manufacturer.toLowerCase().includes(query)
+            );
+            displayAdminProducts(filtered);
+        }
+
+        function filterProducts(filter) {
+            currentFilter = filter;
+            const today = new Date().toISOString().split('T')[0];
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+            const futureDate = thirtyDaysFromNow.toISOString().split('T')[0];
+            
+            let filtered = products;
+            if (filter === 'expiring') {
+                filtered = products.filter(p => p.expiryDate >= today && p.expiryDate <= futureDate);
+            } else if (filter === 'expired') {
+                filtered = products.filter(p => p.expiryDate < today);
+            } else if (filter === 'lowstock') {
+                filtered = products.filter(p => p.quantity <= LOW_STOCK_THRESHOLD);
+            }
+            
+            displayAdminProducts(filtered);
+        }
+
+        function calculateLowStockCount(productArray) {
+            return productArray.filter(item => item.quantity <= LOW_STOCK_THRESHOLD).length;
+        }
+
+        function calculateInventoryValue(productArray) {
+            return productArray.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+        }
+
+        function exportCSV() {
+            if (!getCurrentPermissions().canExportCsv) {
+                alert('You do not have permission to export CSV.');
+                return;
+            }
+
+            const headers = ['ID', 'Name', 'Category', 'Quantity', 'Price', 'Expiry Date', 'Batch No', 'Manufacturer'];
+            const rows = products.map(item => [
+                item.id,
+                `"${item.name.replace(/"/g, '""')}"`,
+                `"${item.category.replace(/"/g, '""')}"`,
+                item.quantity,
+                item.price.toFixed(2),
+                item.expiryDate,
+                `"${item.batchNo.replace(/"/g, '""')}"`,
+                `"${item.manufacturer.replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `inventory-export-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function generateSmartRestockPlan() {
+            if (!getCurrentPermissions().canUseSmartActions) {
+                alert('You do not have permission to use Smart Actions.');
+                return;
+            }
+
+            const restockCandidates = products
+                .map(item => ({
+                    ...item,
+                    daysUntilExpiry: getDaysUntilExpiry(item.expiryDate),
+                    priorityScore: calculatePriorityScore(item)
+                }))
+                .filter(item => item.quantity <= LOW_STOCK_THRESHOLD || (item.daysUntilExpiry >= 0 && item.daysUntilExpiry <= 30))
+                .sort((a, b) => b.priorityScore - a.priorityScore);
+
+            if (restockCandidates.length === 0) {
+                alert('No immediate restock candidates found. Inventory is in good shape.');
+                return;
+            }
+
+            const headers = ['ID', 'Name', 'Category', 'Current Qty', 'Suggested Qty', 'Days To Expiry', 'Priority Score'];
+            const rows = restockCandidates.map(item => {
+                const suggestedQty = Math.max(LOW_STOCK_THRESHOLD * 2, item.quantity + 30);
+                return [item.id, `"${item.name.replace(/"/g, '""')}"`, item.category, item.quantity, suggestedQty, item.daysUntilExpiry, item.priorityScore];
+            });
+
+            const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `smart-restock-plan-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function showCriticalOnly() {
+            if (!getCurrentPermissions().canUseSmartActions) {
+                alert('You do not have permission to use Smart Actions.');
+                return;
+            }
+
+            const criticalItems = products
+                .map(item => ({ ...item, priorityScore: calculatePriorityScore(item) }))
+                .filter(item => item.priorityScore >= 75)
+                .sort((a, b) => b.priorityScore - a.priorityScore);
+
+            if (criticalItems.length === 0) {
+                alert('No critical items at the moment.');
+                displayAdminProducts(products);
+                return;
+            }
+
+            displayAdminProducts(criticalItems);
+        }
+
+        function clearAdminFilters() {
+            document.getElementById('adminSearch').value = '';
+            currentFilter = 'all';
+            displayAdminProducts(products);
+        }
+
+        function clearUserFilters() {
+            document.getElementById('userSearch').value = '';
+            document.getElementById('categoryFilter').value = '';
+            displayUserProducts(products);
+        }
+
+        function sortTable(key) {
+            if (currentSortKey === key) {
+                currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortKey = key;
+                currentSortOrder = 'asc';
+            }
+            
+            const sorted = sortProducts(products, key, currentSortOrder);
+            displayAdminProducts(sorted);
+        }
+
+        function sortProducts(productArray, key, order) {
+            return [...productArray].sort((a, b) => {
+                let aVal = a[key];
+                let bVal = b[key];
+                
+                if (key === 'price' || key === 'quantity' || key === 'id') {
+                    return order === 'asc' ? aVal - bVal : bVal - aVal;
+                } else {
+                    aVal = String(aVal).toLowerCase();
+                    bVal = String(bVal).toLowerCase();
+                    return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                }
+            });
+        }
+
+        function generateReport() {
+            if (!getCurrentPermissions().canGenerateReport) {
+                alert('You do not have permission to generate reports.');
+                return;
+            }
+
+            const stats = calculateStats(products);
+            const today = new Date().toISOString().split('T')[0];
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+            const futureDate = thirtyDaysFromNow.toISOString().split('T')[0];
+            
+            const expired = products.filter(p => p.expiryDate < today);
+            const expiringSoon = products.filter(p => p.expiryDate >= today && p.expiryDate <= futureDate);
+            
+            let report = '='.repeat(60) + '\n';
+            report += 'SMART INVENTORY OPTIMISOR - INVENTORY REPORT\n';
+            report += '='.repeat(60) + '\n';
+            report += `Generated: ${new Date().toLocaleString()}\n\n`;
+            report += '📊 SUMMARY\n';
+            report += `Total Products: ${stats.total}\n`;
+            report += `Expired: ${stats.expired}\n`;
+            report += `Expiring Soon: ${stats.expiringSoon}\n`;
+            report += `Fresh: ${stats.fresh}\n\n`;
+            
+            report += '🚨 EXPIRED ITEMS\n';
+            report += '-'.repeat(30) + '\n';
+            expired.forEach(p => {
+                report += `• ${p.name} - Expired: ${p.expiryDate} | Batch: ${p.batchNo}\n`;
+            });
+            report += '\n';
+            
+            report += '⚠️ EXPIRING SOON\n';
+            report += '-'.repeat(30) + '\n';
+            expiringSoon.forEach(p => {
+                const daysLeft = Math.ceil((new Date(p.expiryDate) - new Date()) / (1000 * 60 * 60 * 24));
+                report += `• ${p.name} - ${daysLeft} days left (${p.expiryDate}) | Batch: ${p.batchNo}\n`;
+            });
+            
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory-report-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+        }
+
+        function refreshData() {
+            if (currentUserRole === 'admin' || currentUserRole === 'manager') {
+                updateAdminDashboard();
+            } else if (currentUserRole === 'user') {
+                updateUserDashboard();
+            }
+        }
+
+        // Check for remembered user on page load
+        window.addEventListener('load', function() {
+            initializeTheme();
+            loadProductsFromStorage();
+            updateStorageStatus();
+            const remembered = localStorage.getItem('rememberedUser');
+            if (remembered) {
+                document.getElementById('username').value = remembered;
+                if (remembered === 'admin') {
+                    document.getElementById('password').value = 'admin123';
+                    document.querySelectorAll('.role-card')[0].classList.add('active');
+                    document.querySelectorAll('.role-card')[1].classList.remove('active');
+                    document.querySelectorAll('.role-card')[2].classList.remove('active');
+                } else if (remembered === 'user') {
+                    document.getElementById('password').value = 'user123';
+                    document.querySelectorAll('.role-card')[1].classList.add('active');
+                    document.querySelectorAll('.role-card')[0].classList.remove('active');
+                    document.querySelectorAll('.role-card')[2].classList.remove('active');
+                } else if (remembered === 'manager') {
+                    document.getElementById('password').value = 'manager123';
+                    document.querySelectorAll('.role-card')[2].classList.add('active');
+                    document.querySelectorAll('.role-card')[0].classList.remove('active');
+                    document.querySelectorAll('.role-card')[1].classList.remove('active');
+                }
+                document.getElementById('remember').checked = true;
+            }
+        });
+    </script>
+</body>
+</html>
